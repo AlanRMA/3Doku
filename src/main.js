@@ -10,11 +10,13 @@ import { setupPicking } from './controls/picking.js';
 import { createPanel } from './ui/panel.js';
 import { createTimer } from './ui/timer.js';
 import { createVictoryOverlay } from './ui/victory.js';
-import { buildDemoVictoryData, buildVictoryData, saveEntryName } from './ui/scoreboard.js';
+import { createMenuOverlay } from './ui/menu.js';
+import { buildVictoryData, saveEntryName } from './ui/scoreboard.js';
 import { verifyPuzzle } from './validation/verify.js';
 import { createEventBus, EVENTS } from './utils/events.js';
 import { applyTheme, getActiveTheme, initTheme, onThemeChange } from './config/theme.js';
 import { getActiveDifficulty, getDifficultyById, setActiveDifficulty } from './config/difficulty.js';
+import { playPop, playVictory } from './audio/sound.js';
 
 /** @type {import('./board/puzzle-state.js').PuzzleState} */
 let puzzleState = createPuzzleState({ cube: [], fixed: new Set(), solution: null });
@@ -101,28 +103,42 @@ function refresh() {
 }
 
 const victory = createVictoryOverlay(app, {
-  onClose() {
-    panel.setGenerating(true);
-    setTimeout(() => {
-      try {
-        loadPuzzle();
-      } finally {
-        panel.setGenerating(false);
-      }
-    }, 0);
-  },
+  onClose: startGame,
 
   onSaveName(entryId, name) {
     saveEntryName(entryId, name);
   },
 });
 
-function handleVictory({ demo = false } = {}) {
+const menu = createMenuOverlay(app, {
+  onPlay: startGame,
+  onThemeChange: selectTheme,
+});
+
+function handleVictory() {
   timer.stop();
-  const data = demo
-    ? buildDemoVictoryData()
-    : buildVictoryData(timer.getElapsed());
-  victory.show(data, { demo });
+  const data = buildVictoryData(timer.getElapsed());
+  playVictory();
+  victory.show(data);
+}
+
+function selectTheme(themeId) {
+  applyTheme(themeId);
+  panel.setTheme(themeId);
+  menu.setTheme(themeId);
+}
+
+function startGame() {
+  panel.setGenerating(true);
+  setTimeout(() => {
+    try {
+      loadPuzzle();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      panel.setGenerating(false);
+    }
+  }, 0);
 }
 
 function loadPuzzle() {
@@ -144,6 +160,7 @@ function handleNumberPress(value) {
       ...puzzleState,
       cube: setCell(puzzleState.cube, selectedCell.x, selectedCell.y, selectedCell.z, value),
     };
+    playPop();
     bus.emit(EVENTS.CUBE_CHANGED, puzzleState.cube);
     refresh();
     return;
@@ -174,25 +191,10 @@ const panel = createPanel(sidebar, timerEl, {
     if (result.success) handleVictory();
   },
 
-  onTestVictory() {
-    handleVictory({ demo: true });
-  },
-
-  onNewPuzzle() {
-    panel.setGenerating(true);
-    setTimeout(() => {
-      try {
-        loadPuzzle();
-      } catch (error) {
-        console.error(error);
-      } finally {
-        panel.setGenerating(false);
-      }
-    }, 0);
-  },
+  onNewPuzzle: startGame,
 
   onThemeChange(themeId) {
-    applyTheme(themeId);
+    selectTheme(themeId);
   },
 
   onDifficultyChange(difficultyId) {
@@ -200,21 +202,13 @@ const panel = createPanel(sidebar, timerEl, {
     activeDifficulty = getDifficultyById(difficultyId) ?? activeDifficulty;
     setActiveDifficulty(activeDifficulty.id);
     panel.setDifficulty(activeDifficulty.id);
-    panel.setGenerating(true);
-    setTimeout(() => {
-      try {
-        loadPuzzle();
-      } catch (error) {
-        console.error(error);
-      } finally {
-        panel.setGenerating(false);
-      }
-    }, 0);
+    startGame();
   },
 });
 
 panel.setTheme(getActiveTheme().id);
 panel.setDifficulty(activeDifficulty.id);
+menu.setTheme(getActiveTheme().id);
 
 onThemeChange(() => {
   sceneManager.applyTheme();
@@ -279,17 +273,6 @@ function animate() {
   sceneManager.render();
 }
 animate();
-
-panel.setGenerating(true);
-setTimeout(() => {
-  try {
-    loadPuzzle();
-  } catch (error) {
-    console.error(error);
-  } finally {
-    panel.setGenerating(false);
-  }
-}, 0);
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {

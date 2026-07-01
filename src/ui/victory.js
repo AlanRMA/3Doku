@@ -12,7 +12,6 @@ export function createVictoryOverlay(root, callbacks) {
   overlay.innerHTML = `
     <div class="victory__backdrop"></div>
     <div class="victory__card" role="dialog" aria-modal="true" aria-labelledby="victory-title">
-      <p class="victory__eyebrow" data-victory-demo hidden>Modo teste</p>
       <h2 class="victory__title" id="victory-title">Vitória!</h2>
       <div class="victory__rank" data-victory-rank>S</div>
       <p class="victory__rank-label" data-victory-rank-label>Lendário</p>
@@ -65,7 +64,6 @@ export function createVictoryOverlay(root, callbacks) {
 
   root.appendChild(overlay);
 
-  const demoBadge = overlay.querySelector('[data-victory-demo]');
   const rankEl = overlay.querySelector('[data-victory-rank]');
   const rankLabelEl = overlay.querySelector('[data-victory-rank-label]');
   const timeEl = overlay.querySelector('[data-victory-time]');
@@ -100,7 +98,7 @@ export function createVictoryOverlay(root, callbacks) {
     overlay.hidden = true;
   }
 
-  function show(data, { demo = false } = {}) {
+  function show(data) {
     rankEl.textContent = data.rank.letter;
     rankLabelEl.textContent = data.rank.label;
     rankEl.dataset.rank = data.rank.letter;
@@ -108,13 +106,12 @@ export function createVictoryOverlay(root, callbacks) {
     highScoreEl.textContent = data.highScoreDisplay;
     positionEl.textContent = `#${data.position}`;
     recordBadge.hidden = !data.isNewRecord;
-    demoBadge.hidden = !demo;
 
     currentEntryId = data.entryId ?? null;
     currentLeaderboard = data.leaderboard;
     currentPosition = data.position;
     nameInput.value = '';
-    nameForm.hidden = demo || currentEntryId === null;
+    nameForm.hidden = currentEntryId === null;
 
     renderList(currentLeaderboard, currentPosition);
 

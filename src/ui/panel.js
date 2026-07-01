@@ -10,7 +10,6 @@ import { DIFFICULTIES } from '../config/difficulty.js';
  * @property {() => void} onVerify
  * @property {(themeId: string) => void} onThemeChange
  * @property {(difficultyId: string) => void} onDifficultyChange
- * @property {() => void} onTestVictory
  */
 
 /**
@@ -44,7 +43,6 @@ export function createPanel(container, timerEl, callbacks) {
           ${themeOptions}
         </select>
       </label>
-      <button class="btn btn--test" data-test-victory type="button">Teste vitória</button>
     </aside>
   `;
 
@@ -53,7 +51,6 @@ export function createPanel(container, timerEl, callbacks) {
   const verifyBtn = container.querySelector('[data-verify]');
   const newPuzzleBtn = container.querySelector('[data-new-puzzle]');
   const themeSelect = container.querySelector('[data-theme-select]');
-  const testVictoryBtn = container.querySelector('[data-test-victory]');
   const difficultyPicker = container.querySelector('[data-difficulty-picker]');
 
   for (let n = MIN_VALUE; n <= MAX_VALUE; n++) {
@@ -72,7 +69,6 @@ export function createPanel(container, timerEl, callbacks) {
   themeSelect.addEventListener('change', () => {
     callbacks.onThemeChange(themeSelect.value);
   });
-  testVictoryBtn.addEventListener('click', callbacks.onTestVictory);
   difficultyPicker.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-difficulty]');
     if (!btn) return;

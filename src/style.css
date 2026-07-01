@@ -219,16 +219,6 @@ body {
   outline-offset: 1px;
 }
 
-.btn--test {
-  font-size: 0.72rem;
-  opacity: 0.55;
-  border-style: dashed;
-}
-
-.btn--test:hover {
-  opacity: 1;
-}
-
 /* Victory overlay */
 .victory {
   position: fixed;
@@ -441,6 +431,77 @@ body {
   width: 100%;
 }
 
+/* Start menu */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.menu__card {
+  position: relative;
+  width: min(100%, 340px);
+  padding: 32px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.menu__title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.menu__subtitle {
+  font-size: 0.85rem;
+  color: var(--ui-muted);
+  margin-top: -10px;
+}
+
+.menu__play {
+  padding: 12px;
+  font-size: 1rem;
+}
+
+.menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--ui-muted);
+}
+
+.menu__row .theme-picker__select {
+  flex: 1;
+  width: auto;
+}
+
+.menu__sound {
+  font-size: 0.85rem;
+}
+
 /* Mobile portrait: 50% cubo · 50% controles */
 @media (max-width: 768px) and (orientation: portrait) {
   .layout {
@@ -573,10 +634,5 @@ body {
   .btn {
     padding: 7px 8px;
     font-size: 0.75rem;
-  }
-
-  .btn--test {
-    font-size: 0.65rem;
-    padding: 5px 8px;
   }
 }

@@ -142,32 +142,3 @@ export function saveEntryName(entryId, name) {
   localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(updated));
   return updated;
 }
-
-/**
- * Demo data for the test victory button.
- * @returns {VictoryData}
- */
-export function buildDemoVictoryData() {
-  const demoTime = 142;
-  const demoLeaderboard = [
-    { time: 98, date: Date.now() - 86400000 * 3 },
-    { time: 121, date: Date.now() - 86400000 * 2 },
-    { time: demoTime, date: Date.now() },
-    { time: 205, date: Date.now() - 86400000 },
-    { time: 318, date: Date.now() - 86400000 * 4 },
-  ];
-
-  const highScore = getHighScore() ?? 98;
-
-  return {
-    time: demoTime,
-    timeDisplay: formatTime(demoTime),
-    rank: getRank(demoTime),
-    isNewRecord: false,
-    highScore,
-    highScoreDisplay: formatTime(highScore),
-    position: 3,
-    leaderboard: getLeaderboard().length > 0 ? getLeaderboard() : demoLeaderboard,
-    entryId: null,
-  };
-}

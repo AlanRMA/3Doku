@@ -113,7 +113,7 @@ export const THEMES = [
     uiAccent2: '#D8B4FE',
     uiSuccess: '#34D399',
     uiError: '#E11D48',
-    cubieDefault: '#FCE7F3',
+    cubieDefault: '#FBCFE8',
     cubieFixed: '#F9A8D4',
     cubieHighlight: '#D8B4FE',
     cubieConflict: '#DC2626',
